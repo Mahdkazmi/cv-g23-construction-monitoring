@@ -114,11 +114,24 @@ Plan for LivingBIM:
   DA3-Small/Base and evaluation. AMB3R and DA3-Large/Giant run on Kaggle (T4/P100 16 GB) or Colab.
 - No training: all three papers run with released pretrained weights (inference only).
 
+## Environment findings (repos read 2026-11-29)
+| Repo | Official env | Problem on T4 / 1660 (Turing, sm_75) | Our fix |
+|---|---|---|---|
+| AMB3R | Py3.9, torch 2.5.0 cu118, torch-scatter, spconv, pytorch3d (built from source), xformers; checkpoint `checkpoints/amb3r.pt` on Google Drive | Inference hard-codes **bf16** autocast (slow/unsupported on Turing). flash-attn is in the install list but **never imported** → skip it. pytorch3d is only used for `knn_points/knn_gather` in `backend.py`. `demo.py` caps at 4 images; use `sfm/run.py` or `slam/run.py` for real sequences | Switch autocast to fp16 on GPUs older than Ampere; skip flash-attn |
+| RAP | Py3.10, torch 2.5.1 cu124, PyG wheels, pytorch3d + flash-attn Linux wheels; weights from ipb.uni-bonn.de (`rap_model.ckpt`, `mini_spinnet_t.pth`) | **Hard-imports flash-attn 2** (`flow_model/layer.py`, varlen attention), and flash-attn 2 needs Ampere or newer. Linux only. Input: folder of `.ply`. Rigid only; scale differences are listed as future work | ~25-line patch: replace varlen flash-attn with per-segment `torch.nn.functional.scaled_dot_product_attention`. Fix the scale **before** RAP (AMB3R is metric) |
+| DA3 | `pip install -e .`, torch>=2, xformers; picks bf16/fp16 automatically | None; runs on T4. Small/Base (Apache 2.0) may fit locally; Large/Giant/Nested are CC BY-NC (fine for coursework) | Use `-1.1` models; DA3NESTED-GIANT-LARGE outputs metric depth |
+
+Decision: all model inference on **Kaggle T4 (Linux, 16 GB)**. Locally (Windows, 1660): preprocessing,
+evaluation, plots. Fallback if the patches fail: Colab Pro (L4/A100), with no patches needed.
+Patches to third-party code are kept in `third_party_patches/` and recorded in the report as reproduction details.
+
 ## Open items / next steps
 - [x] Pix4D re-download (1.70 GB, valid zip, 197 images)
 - [x] Extract and inspect L3_C102 (see Datasets)
 - [x] GPU known: 1660 Super 6 GB plus Kaggle/Colab
-- [ ] Decide: is 3 panoramas enough, or also download L1_C106 / L1_CR102 (check their panorama counts first)
+- [x] Decided: go ahead with the 3 panoramas of L3_C102
+- [ ] Mahd: Kaggle account phone-verified (needed for GPU + internet in notebooks)
+- [ ] Kaggle setup notebook: install AMB3R + RAP + DA3, apply T4 patches, smoke-test each on its demo data
 - [ ] One-time manual BIM↔scan alignment (CloudCompare point pairs + ICP) → ground-truth transform for evaluating RAP
 - [ ] Environment setup for AMB3R, RAP, DA3
 - [ ] First push of starter files to GitHub; add the two teammates as collaborators
@@ -128,6 +141,8 @@ Plan for LivingBIM:
 - 2026-11-29: Papers fixed: AMB3R (CVPR'26), RAP (ECCV'26), DA3 (ICLR'26).
 - 2026-11-29: Dataset switched from ConSLAM (download broken) to LivingBIM + Pix4D.
 - 2026-11-29: Created private GitHub repo; starter structure (README, .gitignore, folder READMEs) written.
+- 2026-11-29: Confirmed: use only the 3 panoramas; the improvement is our own designed fix (DA3 may be one part).
+- 2026-11-29: Environment: Kaggle T4 for all models; patch RAP's flash-attn and AMB3R's bf16 for Turing.
 - 2026-11-29: Checked the plan against the guidelines PDF. Direction is OK. Risk: the improvement must be
   our own fix aimed at the measured failures, not only "swap AMB3R for DA3"; DA3 can be one component.
 - 2026-11-29: Both datasets extracted and inspected. Findings: only 3 panoramas in L3_C102; BIM is not
