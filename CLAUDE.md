@@ -175,7 +175,9 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   occlusion 20/40 %, views 12/6; seed 23; poses/intrinsics unchanged), `eval/summarize_stress.py` (failure table),
   `notebooks/02_amb3r_stress.ipynb` (builds the split on Kaggle, runs AMB3R + recon_eval per split, resumable).
   Tested locally on synthetic views (counts, determinism, table incl. failed splits); not yet run on Kaggle.
-- [ ] Run notebook 02 on Kaggle → failure-analysis table; then merge the branch into `main` (needs Mahd's OK).
+- 29 Nov 19:45: Abdullah merged PR #2 into `main` himself (no review). Claude checked it afterwards: additions only
+  (7 files, +440/-0), stress split verified on the real views (poses = GT, reproducible). Notebook 02 now uses `main`.
+- [ ] Run notebook 02 on Kaggle → failure-analysis table.
 - Not in the stress split (on purpose): low texture and windows are already in the standard views (white walls,
   outside view); domain shift = the real-UAV Pix4D images (qualitative).
 - 29 Nov: `data-prep-views` and `baseline-amb3r` merged into `main`; notebook 01 now uses `main`.
