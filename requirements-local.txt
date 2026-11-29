@@ -1,0 +1,7 @@
+# CPU-side tools (preprocessing, BIM sampling, evaluation, plots). GPU models: see notebooks/00.
+numpy==1.26.4
+opencv-python==4.10.0.84
+scipy==1.13.1
+open3d==0.18.0
+matplotlib==3.9.2
+ifcopenshell==0.8.4.post1

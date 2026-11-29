@@ -144,7 +144,14 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   4.7e-4 (equal segments) and 8.1e-4 (unequal), i.e. fp16 rounding level. AMB3R: 2 imgs at 518×392, fp16, 5.9 s,
   **5.7 GB peak** (watch memory with ~30 images). DA3-LARGE-1.1: 1.3 s, 2.8 GB. RAP demo: 18 s.
   The university GPU lab is not needed (backup only).
-- [ ] Next: data_prep, panoramas → perspective crops with ground-truth poses (local CPU)
+- [x] 29 Nov: `env-setup` merged into `main` (fast-forward, no PR: `gh` CLI not installed). Notebook 00 now uses `main`.
+- [x] Local CPU env: `.venv/` + `requirements-local.txt` (numpy, opencv, scipy, open3d 0.18, matplotlib, ifcopenshell 0.8.4).
+- [x] Panorama → views (branch `data-prep-views`): 36 views in `data/derived/views_std/` (3 setups × [8 horizontal + 4 up
+  at 35°], 90° HFOV, 1024×768) with exact GT poses. Quaternion convention verified by colour fit: (w,x,y,z),
+  R_world_from_pano, agreement < 0.1°. GT-pose check: scan↔view colour corr mean 0.72; side-by-side scan renders align.
+- Observations useful for failure analysis: many views are plain white walls (low texture); windows show the
+  outside (not in the scan or BIM); the scan has blank floor discs under each scanner setup.
+- [ ] Next: upload `views_std` to Kaggle as a private dataset → run AMB3R baseline on all 36 views; compare poses with GT
 - Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
   spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
 - [ ] One-time manual BIM↔scan alignment (CloudCompare point pairs + ICP) → ground-truth transform for evaluating RAP
