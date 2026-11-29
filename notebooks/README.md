@@ -6,3 +6,4 @@ Kaggle/Colab notebooks for GPU runs. Each notebook clones this repo, downloads t
 | `00_kaggle_setup_smoketest.ipynb` | Installs AMB3R, RAP, DA3; applies our T4 patches; runs each once on its demo data | ~25 min |
 | `01_amb3r_baseline_std.ipynb` | Baseline AMB3R on the 36 standard views + evaluation against the laser scan | ~15 min |
 | `02_amb3r_stress.ipynb` | Builds the stress-test split (14 splits), runs baseline AMB3R + evaluation on each, prints the failure-analysis table | ~1 h (resumes if stopped) |
+| `03_rap_registration_std.ipynb` | AMB3R on the standard views → RAP registration to the BIM (3 seeds) with AMB3R's own scale (baseline) and with the GT scale (ablation) → `reg_eval.py` table. Needs `bim_points.npz` + `bim_visible_from_scanners.npy` in the dataset | ~20 min |

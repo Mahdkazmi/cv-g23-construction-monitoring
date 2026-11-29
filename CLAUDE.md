@@ -194,7 +194,13 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   within 2 cm of the BIM. Transform in `data_prep/gt/T_bim_from_scan_L3_C102.txt`. Ray-cast visibility from the
   scanners: 30 % of BIM points visible (`bim_visible_from_scanners.npy`). BIM is incomplete: no west or north
   (window) wall; beams sit at the ceiling. NW column ~10 cm off (likely a real deviation).
-- [ ] Next: baseline registration, i.e. RAP (AMB3R cloud → BIM), scored against the GT transform
+- [x] Baseline registration code (29 Nov): `baseline/rap_register.py` (BIM centroid-shifted as `0_bim.ply`, recon as
+  `1_recon.ply`, RAP `-a --no_is_aligned_to_global_z`, T = inv(T0)·T1 → `T_bim_from_recon.npy`), `eval/reg_eval.py`
+  (GT cameras in BIM frame; RRE/RTE vs oracle rigid fit; success RRE<5°, RTE<0.5 m; cloud→BIM distances),
+  `notebooks/03_rap_registration_std.ipynb` (baseline scale vs oracle GT scale, 3 seeds). Tested locally with a fake
+  RAP: exact recovery; 0.88 scale → even oracle rigid only 7 % of points within 10 cm of the BIM (82 % with scale fixed).
+- [ ] Mahd: add `bim_points.npz` + `bim_visible_from_scanners.npy` to dataset `g23-views-std` (New Version), run
+  notebook 03, send the cell 6 table
 - [ ] Add the two teammates as GitHub collaborators
 
 ## Decision log
