@@ -140,7 +140,11 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
 - Run 2 (29 Nov): **DA3 OK** (DA3-LARGE-1.1, 2 imgs, 2.0 s, 2.8 GB peak). **RAP OK** with our patch (demo
   indoor_scan_arena, 20 s, transforms written). AMB3R failed: PTv3 backend asserts flash-attn → added
   `third_party_patches/patch_amb3r.py` (SDPA shim) + `test_attention_shims.py`.
-- [ ] Mahd: run 3 of notebook 00 (re-import); check the AMB3R result and the attention-shim errors
+- [x] Run 3 (29 Nov): **all three models run on Kaggle T4.** Shim max error vs exact fp32 attention:
+  4.7e-4 (equal segments) and 8.1e-4 (unequal), i.e. fp16 rounding level. AMB3R: 2 imgs at 518×392, fp16, 5.9 s,
+  **5.7 GB peak** (watch memory with ~30 images). DA3-LARGE-1.1: 1.3 s, 2.8 GB. RAP demo: 18 s.
+  The university GPU lab is not needed (backup only).
+- [ ] Next: data_prep, panoramas → perspective crops with ground-truth poses (local CPU)
 - Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
   spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
 - [ ] One-time manual BIM↔scan alignment (CloudCompare point pairs + ICP) → ground-truth transform for evaluating RAP
