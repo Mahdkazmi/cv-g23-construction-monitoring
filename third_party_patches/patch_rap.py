@@ -1,13 +1,18 @@
-"""Make RAP (PRBonn/RAP) run on GPUs older than Ampere (T4, P100, GTX 16xx).
+"""Make RAP (PRBonn/RAP) run headless on GPUs older than Ampere (T4, P100, GTX 16xx).
+
+Patch 1 (flow_model/layer.py): flash-attn fallback, see below.
+Patch 2 (config/visualizer/flow.yaml): renderer mitsuba -> none. Only affects saved preview
+images (mitsuba is not installed in our env); registration output is unchanged.
 
 RAP calls flash-attn 2 (`flash_attn_varlen_qkvpacked_func`), which only supports
 compute capability >= 8.0. This patch keeps flash-attn when it is available on an
 Ampere+ GPU and otherwise falls back to PyTorch's scaled_dot_product_attention,
 run once per variable-length segment. The maths is identical (softcap = 0 in RAP).
 
-Usage:  python patch_rap_flash_attn.py /path/to/RAP
-The patch is idempotent: running it twice changes nothing.
+Usage:  python patch_rap.py /path/to/RAP
+The patches are idempotent: running it twice changes nothing.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -42,7 +47,24 @@ def _varlen_attn(qkv, cu_seqlens, max_seqlen, softcap=0.0):
 '''
 
 
+def patch_renderer(rap_root: str) -> None:
+    cfg = Path(rap_root) / "config" / "visualizer" / "flow.yaml"
+    src = cfg.read_text()
+    if re.search(r"^renderer: none", src, re.M):
+        print(f"already patched: {cfg}")
+        return
+    if not re.search(r"^renderer: mitsuba", src, re.M):
+        sys.exit(f"unexpected config, 'renderer: mitsuba' not found in {cfg}")
+    cfg.write_text(re.sub(r"^renderer: mitsuba", "renderer: none", src, count=1, flags=re.M))
+    print(f"set renderer: none in {cfg}")
+
+
 def main(rap_root: str) -> None:
+    patch_flash_attn(rap_root)
+    patch_renderer(rap_root)
+
+
+def patch_flash_attn(rap_root: str) -> None:
     layer = Path(rap_root) / "rectified_point_flow" / "flow_model" / "layer.py"
     src = layer.read_text()
     if MARKER in src:

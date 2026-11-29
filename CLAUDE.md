@@ -133,8 +133,11 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
 - [x] Decided: go ahead with the 3 panoramas of L3_C102
 - [x] Mahd: Kaggle phone-verified; `GITHUB_TOKEN` (fine-grained, read-only) stored as a Kaggle secret
 - [x] Written (branch `env-setup`): `notebooks/00_kaggle_setup_smoketest.ipynb`, `baseline/amb3r_infer.py`,
-      `improved/da3_infer.py`, `third_party_patches/patch_rap_flash_attn.py` (patch tested locally; scripts not yet run on a GPU)
-- [ ] Mahd: run notebook 00 on Kaggle T4 and send the summary cell output
+      `improved/da3_infer.py`, `third_party_patches/patch_rap.py` (patch tested locally; scripts not yet run on a GPU)
+- Run 1 of notebook 00 (29 Nov) failed: (a) cloning our repo failed, so our scripts were missing (cell 2 did not
+  stop on error; fixed); (b) RAP weights are `rap_model_12.ckpt`, not `rap_model.ckpt` (fixed); (c) RAP renders with
+  mitsuba by default (patched to `none`).
+- [ ] Mahd: re-run notebook 00 (re-import the updated .ipynb); if cell 2 fails, send its error
 - Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
   spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
 - [ ] One-time manual BIM↔scan alignment (CloudCompare point pairs + ICP) → ground-truth transform for evaluating RAP
