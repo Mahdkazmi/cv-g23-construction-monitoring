@@ -14,10 +14,13 @@ Example:
       --images /tmp/g23/amb3r/assets/demo_brunch --out outputs/amb3r_demo
 """
 import argparse
+import functools
 import json
 import os
 import sys
 import time
+
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")  # less fragmentation on 16 GB GPUs
 
 import numpy as np
 import torch
@@ -32,6 +35,9 @@ def parse_args():
     p.add_argument("--max_images", type=int, default=None)
     p.add_argument("--resolution", type=int, nargs=2, default=[518, 392], help="W H, as in demo.py")
     p.add_argument("--dtype", choices=["auto", "bf16", "fp16", "fp32"], default="auto")
+    p.add_argument("--interp_chunk", type=int, default=8000,
+                   help="points per chunk in the backend's voxel->point interpolation (AMB3R default 50000 "
+                        "needs ~3 GB per chunk with 36 views; the result does not depend on it)")
     return p.parse_args()
 
 
@@ -67,6 +73,7 @@ def main():
         model = AMB3R()
         model.load_weights(ckpt, data_type=dtype_name)
         model.cuda().eval()
+        model.backend.forward = functools.partial(model.backend.forward, chunk_size=args.interp_chunk)
         data = Demo(ROOT=os.path.join(cwd, args.images),  # join() keeps absolute paths unchanged
                     resolution=tuple(args.resolution), num_seq=1, full_video=True, kf_every=1,
                     disable_crop=False, max_images=args.max_images)
@@ -102,6 +109,7 @@ def main():
     np.savez_compressed(os.path.join(args.out, "raw.npz"), world_points=pts, conf=conf, colors=colors,
                         names=np.array(names))
     meta = dict(n_images=int(pts.shape[0]), image_hw=list(pts.shape[1:3]), dtype=dtype_name,
+                interp_chunk=args.interp_chunk,
                 inference_seconds=round(secs, 2),
                 peak_gpu_mem_gb=round(torch.cuda.max_memory_allocated() / 1e9, 2),
                 gpu=torch.cuda.get_device_name(), torch=torch.__version__,

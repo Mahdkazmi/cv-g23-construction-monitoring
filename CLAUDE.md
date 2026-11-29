@@ -156,6 +156,8 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
 - [x] Branch `baseline-amb3r`: `eval/recon_eval.py` (validated on synthetic data), `notebooks/kaggle_setup.sh`
   (shared setup), `notebooks/01_amb3r_baseline_std.ipynb`
 - [ ] Mahd: add `scan_sub100.npz` to dataset `g23-views-std` (New Version), run notebook 01, send summary
+- Run 1 of notebook 01: OOM (T4 14.6 GB) in the backend voxel→point interpolation (AMB3R chunk 50000 → 3 GB per
+  chunk; frontend alone held 11.4 GB for 36 views). Fix: `--interp_chunk 8000` + expandable_segments (same result).
 - 29 Nov: `data-prep-views` and `baseline-amb3r` merged into `main`; notebook 01 now uses `main`.
 - Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
   spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
