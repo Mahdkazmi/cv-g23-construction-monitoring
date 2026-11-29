@@ -131,8 +131,12 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
 - [x] Extract and inspect L3_C102 (see Datasets)
 - [x] GPU known: 1660 Super 6 GB plus Kaggle/Colab
 - [x] Decided: go ahead with the 3 panoramas of L3_C102
-- [ ] Mahd: Kaggle account phone-verified (needed for GPU + internet in notebooks)
-- [ ] Kaggle setup notebook: install AMB3R + RAP + DA3, apply T4 patches, smoke-test each on its demo data
+- [x] Mahd: Kaggle phone-verified; `GITHUB_TOKEN` (fine-grained, read-only) stored as a Kaggle secret
+- [x] Written (branch `env-setup`): `notebooks/00_kaggle_setup_smoketest.ipynb`, `baseline/amb3r_infer.py`,
+      `improved/da3_infer.py`, `third_party_patches/patch_rap_flash_attn.py` (patch tested locally; scripts not yet run on a GPU)
+- [ ] Mahd: run notebook 00 on Kaggle T4 and send the summary cell output
+- Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
+  spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
 - [ ] One-time manual BIM↔scan alignment (CloudCompare point pairs + ICP) → ground-truth transform for evaluating RAP
 - [ ] Environment setup for AMB3R, RAP, DA3
 - [ ] First push of starter files to GitHub; add the two teammates as collaborators
