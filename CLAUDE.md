@@ -35,6 +35,12 @@ Late submissions are penalised; submission closes 3 days after the due date. Upl
 5. Live demo showing a previously failing case now working.
 6. Clean, modular code that separates **baseline/** from **improved/**; README with install,
    how to run both, expected outputs.
+7. Dataset submission (2 Dec) = files or download link, **including the stress-test split**, plus a short
+   data document: sources, size + format, preprocessing steps, curated hard conditions (and any
+   augmentation), ethics/legal (licences; Pix4D images carry GPS).
+8. Code submission also needs: reproducible eval scripts comparing baseline vs improved on standard
+   AND failure-case sets, config files, links to pretrained weights.
+9. Grading also covers defending design choices in Q&A (every member must understand the pipeline).
 Report sections: Abstract, Intro, Lit Review, Baseline Method, Dataset, Failure Analysis,
 Proposed Solution, Implementation, Experiments + Ablations, Discussion/Trade-offs, Conclusion, References.
 
@@ -58,8 +64,20 @@ cited in the literature review only.
 Location: `data/` in this folder.
 | Dataset | Use | Status |
 |---|---|---|
-| **LivingBIM** (Zenodo 10.5281/zenodo.8084421, CC BY 4.0): as-designed BIM + as-built laser point clouds + 360° panoramas of an academic building | Main quantitative dataset | `L3_C102.zip` (859 MB) downloaded; size matches Zenodo. Not yet extracted or inspected. Other zips: L1_C106 (1.5 GB), L1_CR102 (1.5 GB) |
-| **Pix4D construction dataset** (`example_soda_bim.zip`): 197 real eBee drone images of a Swiss construction site, ~8.6 MB each, ~1.7 GB total; no BIM, no ground truth | Real-UAV qualitative demo | First download was truncated (190 MB, only 22 images, broken zip). Re-downloading. |
+| **LivingBIM** (Zenodo 10.5281/zenodo.8084421, CC BY 4.0): as-designed BIM + as-built laser point clouds + 360° panoramas of an academic building | Main quantitative dataset | `L3_C102.zip` extracted to `data/L3_C102/` (4.6 GB), no errors. Other zips not downloaded: L1_C106 (1.5 GB), L1_CR102 (1.5 GB) |
+| **Pix4D construction dataset** (`example_soda_bim.zip`): real senseFly eBee images of a Swiss construction site; no BIM, no ground truth | Real-UAV qualitative demo | Re-downloaded (1.70 GB, valid). Extracted to `data/example_soda_bim/`: **197 JPGs, all 5472×3648**, GPS in EXIF, plus a Pix4D `.p4d` project file |
+
+**LivingBIM L3_C102 contents (inspected 2026-11-29):** one classroom, about 6 × 8 × 5.7 m.
+- BIM: `L3_HW_C102.ifc`, **IFC2X3**, 0.3 MB, units metres (Revit export, imperial type names). About 110
+  elements: 9 walls, 3 columns, 1 slab, 5 ceilings, 69 beams, 10 members, 9 proxies, 1 door, 1 curtain wall, 2 plates.
+- As-built scan: `L3_C102.pts`, 32.4 M points, ASCII `x y z intensity r g b`, 1.17 GB.
+- `L3_C102_Slices/`: the scan split into 4 parts (S1–S4); each part is segmented into labelled
+  elements (`wall_N`, `ceiling_N`, `floor_N`, `window_N`, `door_N`, plus chairs, tables, vents and unknown
+  clutter), ASCII `x,y,z,r,g,b,intensity`. Labels do **not** link to IFC GUIDs.
+- Panoramas: **only 3** (`Setup119–121`), 8192×4096 equirectangular, each with a `.txt` pose
+  (position + quaternion) in the scan frame. The 3 setups are about 2 m apart.
+- Frames: panoramas and scan share one local frame. The **BIM is in a different frame** (project
+  coordinates, storey elevation 50 m), and no transform is provided.
 
 Rejected datasets: ConSLAM (download server stalls at 0%), synthetic Blender renders (too much work),
 UAVID3D (no ground truth), UrbanScene3D (huge and hard to download).
@@ -90,10 +108,17 @@ Plan for LivingBIM:
 - Roles: A (Mahd) = `baseline/`; B = `data_prep/`; C = `improved/` + `eval/`; all = report + slides + demo.
 - Interfaces: point clouds `.ply` in metres; poses as 4×4 `.npy`.
 
+## Compute
+- Local: GTX 1660 Super, 6 GB VRAM (Turing; no bf16, weak fp16). Suitable for preprocessing, RAP,
+  DA3-Small/Base and evaluation. AMB3R and DA3-Large/Giant run on Kaggle (T4/P100 16 GB) or Colab.
+- No training: all three papers run with released pretrained weights (inference only).
+
 ## Open items / next steps
-- [ ] Pix4D re-download (target ≈1.7 GB, valid zip)
-- [ ] Extract `L3_C102.zip`, check it opens without errors; inspect BIM format, point clouds, panorama count
-- [ ] Find out GPU / VRAM (or Colab/Kaggle), which decides model sizes
+- [x] Pix4D re-download (1.70 GB, valid zip, 197 images)
+- [x] Extract and inspect L3_C102 (see Datasets)
+- [x] GPU known: 1660 Super 6 GB plus Kaggle/Colab
+- [ ] Decide: is 3 panoramas enough, or also download L1_C106 / L1_CR102 (check their panorama counts first)
+- [ ] One-time manual BIM↔scan alignment (CloudCompare point pairs + ICP) → ground-truth transform for evaluating RAP
 - [ ] Environment setup for AMB3R, RAP, DA3
 - [ ] First push of starter files to GitHub; add the two teammates as collaborators
 
@@ -102,3 +127,7 @@ Plan for LivingBIM:
 - 2026-11-29: Papers fixed: AMB3R (CVPR'26), RAP (ECCV'26), DA3 (ICLR'26).
 - 2026-11-29: Dataset switched from ConSLAM (download broken) to LivingBIM + Pix4D.
 - 2026-11-29: Created private GitHub repo; starter structure (README, .gitignore, folder READMEs) written.
+- 2026-11-29: Checked the plan against the guidelines PDF. Direction is OK. Risk: the improvement must be
+  our own fix aimed at the measured failures, not only "swap AMB3R for DA3"; DA3 can be one component.
+- 2026-11-29: Both datasets extracted and inspected. Findings: only 3 panoramas in L3_C102; BIM is not
+  pre-aligned to the scan; panoramas have ground-truth poses in the scan frame. Work moved to branch `data-inspection`.
