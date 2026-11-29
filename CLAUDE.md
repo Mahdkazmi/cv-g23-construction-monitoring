@@ -168,7 +168,8 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   **13.3 % too large** (sim3 scale 0.882). Without scale correction (se3): centre err RMSE 24.4 cm (vs 10.9 cm with
   sim3). Rotations and up-to-scale cloud unchanged (F@5cm 0.50, F@10cm 0.81). **First key failure: metric scale
   error.** It matters for BIM because RAP registration is rigid (no scale): 13 % on an 8 m wall is ~1 m.
-- TODO eval: add cloud metrics under se3 (metric) alignment as well, not only sim3.
+- [x] eval: `cloud_all_se3` (cloud metrics with scale fixed to 1) added to `recon_eval.py`; "F@10cm metric" column added
+  to `summarize_stress.py`. Synthetic check: 0.8× scaled copy → F@10cm 1.0 (sim3) vs 0.08 (metric).
 - [x] Branch `abdullah-ilyas-stress-split` (Abdullah Ilyas): `data_prep/make_stress_split.py` (14 splits = 7 conditions ×
   mild/severe: blur 15/35 px, dark ×0.20/×0.06 exposure + sensor noise, noise σ 15/35, lowres ÷4/÷8, JPEG q 15/5,
   occlusion 20/40 %, views 12/6; seed 23; poses/intrinsics unchanged), `eval/summarize_stress.py` (failure table),

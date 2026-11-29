@@ -23,6 +23,7 @@ Metrics (written to <out>/metrics.json)
           completeness = distance scan -> pred (median, % < 5 cm / 10 cm)
           F-score at 5 cm and 10 cm
           repeated on the confidence-filtered cloud (top 50 % conf) for reference
+          cloud_all_se3: the same metrics with scale fixed to 1 (metric), i.e. what a rigid registration sees
 
 Usage: python eval/recon_eval.py --pred outputs/amb3r_std --gt data/derived/views_std \
            --scan data/derived/scan_sub100.npz --out outputs/amb3r_std/eval
@@ -113,6 +114,8 @@ def main():
                          per_view_centre_err_m=[round(float(x), 4) for x in cerr])
         if mode == "sim3":
             sim3 = (s, R, t)
+        else:
+            se3 = (s, R, t)
     gt_baseline = np.linalg.norm(np.diff([P_gt[setups == u][0, :3, 3] for u in np.unique(setups)], axis=0), axis=1)
     res["gt_distance_between_setups_m"] = gt_baseline.round(3).tolist()
 
@@ -126,6 +129,7 @@ def main():
         conf = np.load(raw)["conf"].reshape(-1)
         if len(conf) != len(pts):
             conf = None
+    pts_model = pts
     s, R, t = sim3
     pts = s * pts @ R.T + t
     finite = np.isfinite(pts).all(1)
@@ -144,6 +148,16 @@ def main():
         thr = np.median(conf[inside])
         res["cloud_conf_top50"] = cloud_metrics(sub(inside & (conf >= thr)), scan)
 
+    # metric version: scale fixed to 1, i.e. what a rigid registration (RAP) would get from this cloud
+    _, R1, t1 = se3
+    pts_m = pts_model @ R1.T + t1
+    inside_m = np.isfinite(pts_m).all(1) & (pts_m >= lo).all(1) & (pts_m <= hi).all(1)
+    idx = np.flatnonzero(inside_m)
+    if len(idx) > a.max_pred_points:
+        idx = rng.choice(idx, a.max_pred_points, replace=False)
+    res["cloud_all_se3"] = cloud_metrics(pts_m[idx], scan) if len(idx) else None
+    res["cloud_fraction_inside_room_bbox_se3"] = float(inside_m.mean())
+
     json.dump(res, open(os.path.join(a.out, "metrics.json"), "w"), indent=1)
     # aligned cloud for viewing in CloudCompare / Open3D (subsampled)
     import open3d as o3d
@@ -157,7 +171,7 @@ def main():
                            rot_err_max_deg=round(r["rot_err_deg"]["max"], 2),
                            centre_err_rmse_m=round(r["centre_err_m"]["rmse"], 3),
                            same_centre_spread_m={k: round(v, 3) for k, v in r["same_centre_spread_m"].items()})
-    for k in ("cloud_all", "cloud_conf_top50"):
+    for k in ("cloud_all", "cloud_conf_top50", "cloud_all_se3"):
         if k in res:
             short[k] = {m: (round(v, 3) if isinstance(v, float) else v) for m, v in res[k].items()}
     print(json.dumps(short, indent=1))

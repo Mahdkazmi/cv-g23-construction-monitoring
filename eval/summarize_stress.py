@@ -21,6 +21,7 @@ COLUMNS = [  # (header, function of (meta, metrics) -> value)
     ("acc med (m)", lambda me, m: m["cloud_all"]["accuracy_median_m"]),
     ("F@5cm", lambda me, m: m["cloud_all"]["fscore_5cm"]),
     ("F@10cm", lambda me, m: m["cloud_all"]["fscore_10cm"]),
+    ("F@10cm metric", lambda me, m: m["cloud_all_se3"]["fscore_10cm"]),
     ("in room", lambda me, m: m["cloud_fraction_inside_room_bbox"]),
     ("time (s)", lambda me, m: me.get("inference_seconds")),
     ("GPU (GB)", lambda me, m: me.get("peak_gpu_mem_gb")),
