@@ -1,0 +1,19 @@
+{
+  "n_images": 36,
+  "image_hw": [
+    392,
+    518
+  ],
+  "dtype": "fp16",
+  "interp_chunk": 8000,
+  "metric_scale_applied": 4.15669,
+  "inference_seconds": 110.18,
+  "peak_gpu_mem_gb": 11.35,
+  "gpu": "Tesla T4",
+  "torch": "2.5.1+cu124",
+  "scene_extent_m": [
+    34.2400016784668,
+    14.90999984741211,
+    27.940000534057617
+  ]
+}

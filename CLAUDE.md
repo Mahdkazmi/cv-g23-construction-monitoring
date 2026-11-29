@@ -177,7 +177,13 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   Tested locally on synthetic views (counts, determinism, table incl. failed splits); not yet run on Kaggle.
 - 29 Nov 19:45: Abdullah merged PR #2 into `main` himself (no review). Claude checked it afterwards: additions only
   (7 files, +440/-0), stress split verified on the real views (poses = GT, reproducible). Notebook 02 now uses `main`.
-- [ ] Run notebook 02 on Kaggle → failure-analysis table.
+- [x] Notebook 02 run (29 Nov, all 15 splits OK). Metrics in `eval/results/02_amb3r_stress/` (tracked; `.gitignore`
+  exception for small json/csv/md), notes in its `FINDINGS.md`. Both zips copied to `data/derived/kaggle_runs/`
+  (`g23_stress_split.zip`, 81 MB = stress split for the 2 Dec dataset submission). **Key failures:** (1) metric scale
+  wrong everywhere and worse under degradation (sim3 scale 0.88 std → 0.38 lowres_severe; F@10cm metric ≤ 0.32 on
+  all splits); (2) few views (12: F 0.46; 6: collapse); (3) lowres_severe F 0.08; (4) occlusion_severe F 0.39.
+  Pose outliers always start at low-texture wall views 4/16/28 (`yaw180`). Mild blur/JPEG/lowres slightly improve F.
+  Top-50 % confidence filtering does not fix anything (±0.05-0.09).
 - Not in the stress split (on purpose): low texture and windows are already in the standard views (white walls,
   outside view); domain shift = the real-UAV Pix4D images (qualitative).
 - 29 Nov: `data-prep-views` and `baseline-amb3r` merged into `main`; notebook 01 now uses `main`.

@@ -15,6 +15,10 @@ data/*
 *.safetensors
 outputs/
 results/
+# exception: small metric tables used in the report (json/csv/md only, no clouds)
+!eval/results/
+eval/results/**/*.npy
+eval/results/**/*.npz
 checkpoints/
 weights/
 
