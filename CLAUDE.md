@@ -180,9 +180,13 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
 - 29 Nov: `data-prep-views` and `baseline-amb3r` merged into `main`; notebook 01 now uses `main`.
 - Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
   spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
-- [ ] One-time manual BIM↔scan alignment (CloudCompare point pairs + ICP) → ground-truth transform for evaluating RAP
-- [ ] Environment setup for AMB3R, RAP, DA3
-- [ ] First push of starter files to GitHub; add the two teammates as collaborators
+- [x] BIM → labelled point cloud (`data_prep/ifc_to_points.py`) and **automatic** GT scan→BIM alignment
+  (`data_prep/align_bim_to_scan.py`, replaces the manual CloudCompare plan). Result: yaw 180.0°, 76 % of scan points
+  within 2 cm of the BIM. Transform in `data_prep/gt/T_bim_from_scan_L3_C102.txt`. Ray-cast visibility from the
+  scanners: 30 % of BIM points visible (`bim_visible_from_scanners.npy`). BIM is incomplete: no west or north
+  (window) wall; beams sit at the ceiling. NW column ~10 cm off (likely a real deviation).
+- [ ] Next: baseline registration, i.e. RAP (AMB3R cloud → BIM), scored against the GT transform
+- [ ] Add the two teammates as GitHub collaborators
 
 ## Decision log
 - 2026-11-29: Scoped project to reconstruction → BIM registration → per-element deviation.
