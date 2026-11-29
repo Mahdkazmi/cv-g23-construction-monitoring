@@ -122,7 +122,8 @@ Plan for LivingBIM:
 | DA3 | `pip install -e .`, torch>=2, xformers; picks bf16/fp16 automatically | None; runs on T4. Small/Base (Apache 2.0) may fit locally; Large/Giant/Nested are CC BY-NC (fine for coursework) | Use `-1.1` models; DA3NESTED-GIANT-LARGE outputs metric depth |
 
 Decision: all model inference on **Kaggle T4 (Linux, 16 GB)**. Locally (Windows, 1660): preprocessing,
-evaluation, plots. Fallback if the patches fail: Colab Pro (L4/A100), with no patches needed.
+evaluation, plots. Fallbacks if the patches fail: (1) the university GPU lab (available from the morning of
+30 Nov 2026; check its GPU model); (2) Colab Pro (L4/A100), with no patches needed.
 Patches to third-party code are kept in `third_party_patches/` and recorded in the report as reproduction details.
 
 ## Open items / next steps
