@@ -151,7 +151,11 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   R_world_from_pano, agreement < 0.1°. GT-pose check: scan↔view colour corr mean 0.72; side-by-side scan renders align.
 - Observations useful for failure analysis: many views are plain white walls (low texture); windows show the
   outside (not in the scan or BIM); the scan has blank floor discs under each scanner setup.
-- [ ] Next: upload `views_std` to Kaggle as a private dataset → run AMB3R baseline on all 36 views; compare poses with GT
+- [x] Mahd: Kaggle private dataset `g23-views-std` (36 views + poses/intrinsics/views.json)
+- [x] Branch `baseline-amb3r`: `eval/recon_eval.py` (validated on synthetic data), `notebooks/kaggle_setup.sh`
+  (shared setup), `notebooks/01_amb3r_baseline_std.ipynb`
+- [ ] Mahd: add `scan_sub100.npz` to dataset `g23-views-std` (New Version), run notebook 01, send summary
+- Note: `data-prep-views` is not merged into `main` yet (waiting for Mahd's OK); `baseline-amb3r` builds on it.
 - Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
   spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
 - [ ] One-time manual BIM↔scan alignment (CloudCompare point pairs + ICP) → ground-truth transform for evaluating RAP
