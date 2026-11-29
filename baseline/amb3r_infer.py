@@ -4,9 +4,10 @@ Same inference path as AMB3R's official demo.py, but headless: it saves files in
 opening an Open3D viewer, and picks fp16 on GPUs without bf16 support (T4, P100, GTX 16xx).
 
 Outputs (in --out):
-  points.ply      all predicted world points with colours (metres, AMB3R world frame)
-  poses_c2w.npy   (T, 4, 4) camera-to-world poses
-  raw.npz         world_points (T,H,W,3), conf (T,H,W), colors (T,H,W,3), image names
+  points.ply      all predicted world points with colours, in metres (AMB3R metric scale applied), AMB3R world frame
+  poses_c2w.npy   (T, 4, 4) camera-to-world poses, translations in metres
+  raw.npz         world_points (T,H,W,3, metres), conf (T,H,W), colors (T,H,W,3), image names,
+                  metric_scale k, world_points_unscaled / poses_c2w_unscaled (VGGT-normalised units)
   meta.json       settings, timings, peak GPU memory
 
 Example:
@@ -93,11 +94,22 @@ def main():
     torch.cuda.synchronize()
     secs = time.time() - t0
 
-    pts = res["world_points"][0].float().cpu().numpy()                     # (T,H,W,3)
+    # world_points / pose are in VGGT's normalised units. AMB3R's metric head predicts one scene scale:
+    # depth_metric = depth * k  (frontend.py). Metric reconstruction = points * k, camera translations * k.
+    pts_raw = res["world_points"][0].float().cpu().numpy()                 # (T,H,W,3)
     conf = res["world_points_conf"][0].float().cpu().numpy().squeeze(-1) if res["world_points_conf"].dim() == 5 \
         else res["world_points_conf"][0].float().cpu().numpy()            # (T,H,W)
     colors = res["images"][0].permute(0, 2, 3, 1).float().cpu().numpy()   # (T,H,W,3) in [0,1]
-    c2w = res["pose"][0].float().cpu().numpy().reshape(-1, 4, 4)
+    c2w_raw = res["pose"][0].float().cpu().numpy().reshape(-1, 4, 4)
+    if "depth_metric" in res:
+        d, dm = res["depth"].float(), res["depth_metric"].float()
+        k = float(torch.median(dm[d > 1e-6] / d[d > 1e-6]).item())
+    else:
+        k = 1.0
+        print("WARNING: no depth_metric in AMB3R output; saving unscaled points")
+    pts = pts_raw * k
+    c2w = c2w_raw.copy()
+    c2w[:, :3, 3] *= k
 
     if not np.isfinite(pts).all():
         print(f"WARNING: {np.size(pts) - np.isfinite(pts).sum()} non-finite coordinates "
@@ -107,9 +119,10 @@ def main():
     np.save(os.path.join(args.out, "poses_c2w.npy"), c2w)
     names = [os.path.basename(str(v)) for v in views.get("label", [])] if isinstance(views.get("label"), list) else []
     np.savez_compressed(os.path.join(args.out, "raw.npz"), world_points=pts, conf=conf, colors=colors,
-                        names=np.array(names))
+                        names=np.array(names), metric_scale=k, world_points_unscaled=pts_raw,
+                        poses_c2w_unscaled=c2w_raw)
     meta = dict(n_images=int(pts.shape[0]), image_hw=list(pts.shape[1:3]), dtype=dtype_name,
-                interp_chunk=args.interp_chunk,
+                interp_chunk=args.interp_chunk, metric_scale_applied=round(k, 5),
                 inference_seconds=round(secs, 2),
                 peak_gpu_mem_gb=round(torch.cuda.max_memory_allocated() / 1e9, 2),
                 gpu=torch.cuda.get_device_name(), torch=torch.__version__,
