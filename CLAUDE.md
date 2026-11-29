@@ -7,6 +7,7 @@ Last updated: 2026-11-29
 - Guide one step at a time; wait for Mahd to finish before giving the next step.
 - Be direct, concise, plain language. Critique ideas with pros/cons and recommend the best option.
 - This is the **Computer Vision** course (CS4059), not Computer Networks.
+- Claude commits and pushes each finished step itself (feature branch only). Opening PRs or merging into `main` needs Mahd's OK.
 
 ## Topic (assigned)
 UAV drone imagery + 3D reconstruction to track construction progress: compare the reconstructed
