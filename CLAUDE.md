@@ -7,7 +7,8 @@ Last updated: 2026-11-29
 - Guide one step at a time; wait for Mahd to finish before giving the next step.
 - Be direct, concise, plain language. Critique ideas with pros/cons and recommend the best option.
 - This is the **Computer Vision** course (CS4059), not Computer Networks.
-- Claude commits and pushes each finished step itself (feature branch only). Opening PRs or merging into `main` needs Mahd's OK.
+- Claude commits and pushes each finished step itself, **directly to `main`** (Mahd's decision, 29 Nov). The
+  branch + review workflow is for the teammates.
 
 ## Topic (assigned)
 UAV drone imagery + 3D reconstruction to track construction progress: compare the reconstructed
@@ -155,7 +156,7 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
 - [x] Branch `baseline-amb3r`: `eval/recon_eval.py` (validated on synthetic data), `notebooks/kaggle_setup.sh`
   (shared setup), `notebooks/01_amb3r_baseline_std.ipynb`
 - [ ] Mahd: add `scan_sub100.npz` to dataset `g23-views-std` (New Version), run notebook 01, send summary
-- Note: `data-prep-views` is not merged into `main` yet (waiting for Mahd's OK); `baseline-amb3r` builds on it.
+- 29 Nov: `data-prep-views` and `baseline-amb3r` merged into `main`; notebook 01 now uses `main`.
 - Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
   spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
 - [ ] One-time manual BIM↔scan alignment (CloudCompare point pairs + ICP) → ground-truth transform for evaluating RAP
