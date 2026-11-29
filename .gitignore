@@ -1,0 +1,36 @@
+# Data and large artifacts (never commit; see data/README.md)
+data/*
+!data/README.md
+*.zip
+*.ply
+*.pcd
+*.las
+*.laz
+*.e57
+*.ifc
+*.rvt
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+outputs/
+results/
+checkpoints/
+weights/
+
+# Course files
+*.pdf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
