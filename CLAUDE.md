@@ -137,7 +137,10 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
 - Run 1 of notebook 00 (29 Nov) failed: (a) cloning our repo failed, so our scripts were missing (cell 2 did not
   stop on error; fixed); (b) RAP weights are `rap_model_12.ckpt`, not `rap_model.ckpt` (fixed); (c) RAP renders with
   mitsuba by default (patched to `none`).
-- [ ] Mahd: re-run notebook 00 (re-import the updated .ipynb); if cell 2 fails, send its error
+- Run 2 (29 Nov): **DA3 OK** (DA3-LARGE-1.1, 2 imgs, 2.0 s, 2.8 GB peak). **RAP OK** with our patch (demo
+  indoor_scan_arena, 20 s, transforms written). AMB3R failed: PTv3 backend asserts flash-attn → added
+  `third_party_patches/patch_amb3r.py` (SDPA shim) + `test_attention_shims.py`.
+- [ ] Mahd: run 3 of notebook 00 (re-import); check the AMB3R result and the attention-shim errors
 - Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
   spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
 - [ ] One-time manual BIM↔scan alignment (CloudCompare point pairs + ICP) → ground-truth transform for evaluating RAP

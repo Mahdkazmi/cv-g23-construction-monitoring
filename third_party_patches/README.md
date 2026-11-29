@@ -9,4 +9,5 @@ They change how the computation runs on the GPU, not what the method computes.
 RAP note (not a patch): `weights.zip` contains `rap_model_10.ckpt`, `rap_model_12.ckpt` and `mini_spinnet_t.pth`,
 but `demo.py` defaults to `weights/rap_model.ckpt`. Always pass `--flow_model_checkpoint ./weights/rap_model_12.ckpt`
 (it matches the default config `model: rap_12`).
-| (no file) AMB3R | HengyiWang/amb3r @ 92c4081 | AMB3R hard-codes bf16. `baseline/amb3r_infer.py` loads the weights and runs autocast in fp16 on GPUs without native bf16. flash-attn is listed in its install but never imported, so it is skipped. |
+| `patch_amb3r.py` | HengyiWang/amb3r @ 92c4081 | Its backend (PointTransformerV3, `thirdparty/ptv3`) asserts flash-attn. The patch adds a drop-in `flash_attn_varlen_qkvpacked_func` built on PyTorch SDPA (same per-patch attention, no K×K matrix). bf16 → fp16 is handled in `baseline/amb3r_infer.py`. |
+| `test_attention_shims.py` | both | Compares both replacements with exact float32 attention on the GPU (equal and unequal segments). Run in notebook 00 cell 6. |
