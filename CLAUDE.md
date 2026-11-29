@@ -169,6 +169,14 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   sim3). Rotations and up-to-scale cloud unchanged (F@5cm 0.50, F@10cm 0.81). **First key failure: metric scale
   error.** It matters for BIM because RAP registration is rigid (no scale): 13 % on an 8 m wall is ~1 m.
 - TODO eval: add cloud metrics under se3 (metric) alignment as well, not only sim3.
+- [x] Branch `abdullah-ilyas-stress-split` (Abdullah Ilyas): `data_prep/make_stress_split.py` (14 splits = 7 conditions ×
+  mild/severe: blur 15/35 px, dark ×0.20/×0.06 exposure + sensor noise, noise σ 15/35, lowres ÷4/÷8, JPEG q 15/5,
+  occlusion 20/40 %, views 12/6; seed 23; poses/intrinsics unchanged), `eval/summarize_stress.py` (failure table),
+  `notebooks/02_amb3r_stress.ipynb` (builds the split on Kaggle, runs AMB3R + recon_eval per split, resumable).
+  Tested locally on synthetic views (counts, determinism, table incl. failed splits); not yet run on Kaggle.
+- [ ] Run notebook 02 on Kaggle → failure-analysis table; then merge the branch into `main` (needs Mahd's OK).
+- Not in the stress split (on purpose): low texture and windows are already in the standard views (white walls,
+  outside view); domain shift = the real-UAV Pix4D images (qualitative).
 - 29 Nov: `data-prep-views` and `baseline-amb3r` merged into `main`; notebook 01 now uses `main`.
 - Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
   spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
