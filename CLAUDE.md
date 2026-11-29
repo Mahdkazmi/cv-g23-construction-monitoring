@@ -164,6 +164,11 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   (windows). Scale 3.67: our script saved VGGT-normalised `world_points`, not metric. AMB3R's metric scale is a
   scene factor k = depth_metric/depth (frontend.py). Fixed: points and camera translations × k. Re-run needed for
   the metric (se3) numbers.
+- Run 3 of notebook 01 (metric applied, k = 4.160): **baseline standard-split result.** AMB3R's metric scale is
+  **13.3 % too large** (sim3 scale 0.882). Without scale correction (se3): centre err RMSE 24.4 cm (vs 10.9 cm with
+  sim3). Rotations and up-to-scale cloud unchanged (F@5cm 0.50, F@10cm 0.81). **First key failure: metric scale
+  error.** It matters for BIM because RAP registration is rigid (no scale): 13 % on an 8 m wall is ~1 m.
+- TODO eval: add cloud metrics under se3 (metric) alignment as well, not only sim3.
 - 29 Nov: `data-prep-views` and `baseline-amb3r` merged into `main`; notebook 01 now uses `main`.
 - Env design: one uv venv, Py3.10 + torch 2.5.1 cu124 + prebuilt wheels (pytorch3d 0.7.8, torch-scatter,
   spconv-cu124). Third-party repos pinned: amb3r@92c4081, RAP@876d48d, DA3@3d835ec.
