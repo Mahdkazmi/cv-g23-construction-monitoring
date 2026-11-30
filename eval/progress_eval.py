@@ -2,7 +2,11 @@
 
 LivingBIM shows a finished room, so we simulate earlier states. In each scenario a random subset of the observable
 BIM elements is marked "not built": every cloud point whose TRUE position (via --T_gt) is within --r_remove of such an
-element (and closer to it than to any other element) is deleted. The remaining cloud is then classified with
+element (and closer to it than to any other element) is deleted, and so is every point within --r_clear (default: the
+classifier's tau) of its surface, whatever element it belongs to: a missing element leaves its space empty.
+(Without the clearance, a strip of neighbouring points stays at the border of a thin hidden element; classified in
+exactly the true frame those points are never assigned to it, but a few mm of registration error flips them and the
+element looks "built". That made oracle results optimistic.) The remaining cloud is then classified with
 baseline/element_status.py in the ESTIMATED BIM frame (--T_est, e.g. the RAP result), so registration errors count.
 
 Ground truth per scenario: hidden elements = missing, all other observable elements = present (built or deviated).
@@ -63,6 +67,7 @@ def main():
     ap.add_argument("--n_scenarios", type=int, default=10)
     ap.add_argument("--hide_frac", type=float, default=0.3)
     ap.add_argument("--r_remove", type=float, default=0.30)
+    ap.add_argument("--r_clear", type=float, default=None, help="clearance around hidden elements (default: tau)")
     ap.add_argument("--seed", type=int, default=23)
     ap.add_argument("--exclude_classes", nargs="*", default=["IfcSlab"], help="never hidden (floor kept)")
     a = ap.parse_args()
@@ -96,7 +101,9 @@ def main():
     normals = bim_normals(B, E, C_est[:, :3, 3].mean(0), cfg["normal_knn"])
 
     # removal assignment uses the TRUE positions
-    d, nn = cKDTree(B).query(apply(T_gt, X), distance_upper_bound=a.r_remove, workers=-1)
+    X_true = apply(T_gt, X)
+    r_clear = cfg["tau"] if a.r_clear is None else a.r_clear
+    d, nn = cKDTree(B).query(X_true, distance_upper_bound=a.r_remove, workers=-1)
     owner = np.full(len(X), -1)
     owner[np.isfinite(d)] = E[nn[np.isfinite(d)]]
     X_est = apply(T_est, X)
@@ -106,6 +113,9 @@ def main():
     rows = []
     for si, hidden in enumerate(scenarios):
         keep = ~np.isin(owner, hidden)
+        if hidden and r_clear > 0:
+            dc, _ = cKDTree(B[np.isin(E, hidden)]).query(X_true[keep], distance_upper_bound=r_clear, workers=-1)
+            keep[np.flatnonzero(keep)[np.isfinite(dc)]] = False
         res = element_status(X_est[keep], bim, vis_est, cfg, normals=normals, elements_json=ej)
         st = {r["index"]: r["status"] for r in res}
         hid, present = set(hidden), [e for e in observable if e not in hidden]

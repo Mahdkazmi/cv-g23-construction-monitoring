@@ -2,46 +2,46 @@
  {
   "case": 0,
   "true_scale": 0.8842,
-  "est_scale": 0.8853,
-  "RRE": 0.09,
-  "RTE": 0.003,
+  "est_scale": 0.8858,
+  "RRE": 0.07,
+  "RTE": 0.005,
   "success": true,
-  "cam_rmse": 0.004
+  "cam_rmse": 0.006
  },
  {
   "case": 1,
   "true_scale": 0.8842,
-  "est_scale": 0.8862,
-  "RRE": 0.17,
+  "est_scale": 0.8859,
+  "RRE": 0.1,
   "RTE": 0.006,
   "success": true,
-  "cam_rmse": 0.008
+  "cam_rmse": 0.007
  },
  {
   "case": 2,
   "true_scale": 0.8842,
-  "est_scale": 0.8854,
-  "RRE": 0.1,
-  "RTE": 0.002,
+  "est_scale": 0.8859,
+  "RRE": 0.11,
+  "RTE": 0.004,
   "success": true,
-  "cam_rmse": 0.004
+  "cam_rmse": 0.006
  },
  {
   "case": 3,
   "true_scale": 0.8842,
-  "est_scale": 0.8865,
-  "RRE": 0.13,
-  "RTE": 0.01,
+  "est_scale": 0.8861,
+  "RRE": 0.09,
+  "RTE": 0.007,
   "success": true,
-  "cam_rmse": 0.011
+  "cam_rmse": 0.008
  },
  {
   "case": 4,
   "true_scale": 0.8842,
-  "est_scale": 0.8856,
+  "est_scale": 0.8859,
   "RRE": 0.12,
-  "RTE": 0.003,
+  "RTE": 0.006,
   "success": true,
-  "cam_rmse": 0.005
+  "cam_rmse": 0.008
  }
 ]

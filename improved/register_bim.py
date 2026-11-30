@@ -224,7 +224,8 @@ def register(P, cams, bim, ej, height_scale=True, icp_scale=True, do_icp=True, r
     info = {}
     if len(P) > max_points:
         P = P[rng.choice(len(P), max_points, replace=False)]
-    diag = float(np.linalg.norm(np.ptp(P, 0)))
+    # robust extent: window views of the outside can put a few points far away
+    diag = float(np.linalg.norm(np.percentile(P, 98, axis=0) - np.percentile(P, 2, axis=0)))
 
     # 1. up
     Pv = voxel(P, diag / 600)

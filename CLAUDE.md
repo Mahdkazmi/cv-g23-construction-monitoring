@@ -213,8 +213,20 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   cloud vs clean incomplete CAD of a near-symmetric room). Progress F1: RAP 0.45 (22/23 false missing), oracle rigid
   0.53 (3/23), **oracle sim3 1.00 (0/23) = laser upper bound** → the AMB3R cloud is good enough; all loss is in
   registration + scale. The improvement = robust scale-aware cloud→BIM registration.
-- [ ] Mahd: download `03_rap_std_results.zip`, `03_progress_results.zip` and `outputs/03_rap_std/amb3r/points.ply`
-  into `data/derived/kaggle_runs/03_rap_std/` (for local development of the improvement)
+- [x] **Improvement written (30 Nov): `improved/register_bim.py`** (replaces RAP; CPU, ~25 s). Up from cameras + floor/
+  ceiling normals → **scale = BIM room height / cloud floor-ceiling distance** → 2D floor-plan yaw search (FFT, 1°) →
+  top-6 hypotheses, ±40 cm start grid, trimmed sim3 ICP **against room-facing BIM surfaces only** (ray casting from
+  virtual viewpoints; with both wall faces ICP locked onto the back face = 12 cm offset) → ±15 cm multi-start → best
+  inliers@5cm. Developed on stand-ins (`eval/standin_reg_test.py`, scan → fake recon), since the AMB3R cloud was not
+  downloaded: standard 5/5 (RTE ≤ 1 cm, scale err ≤ 0.3 %), hard 5/6 (fail: 25 % crop + ×2.6 scale → 90° yaw).
+- [x] Eval fix (30 Nov): `progress_eval.py` now also empties a hidden element's space within tau (`--r_clear`). Before,
+  thin hidden elements kept a strip of neighbour points and looked "built" after mm-level registration error, so oracle
+  results were optimistic. New numbers: laser upper bound F1 0.93 (was 1.00); synthetic AMB3R-scale: oracle sim3 0.93,
+  **improved 0.89 (0 false missing)**, oracle rigid 0.51 (11/23). The nb03 oracle_sim3 F1 1.00 used the old eval.
+- [x] `eval/run_compare.py` (one split, all methods, resumable) + `eval/summarize_compare.py` (report tables) +
+  `notebooks/04_compare_baseline_improved.ipynb` (std + 14 stress splits; ablations on std).
+- [ ] Mahd: run notebook 04 on Kaggle (~1.5 h), send the cell 6 tables, download both zips into
+  `data/derived/kaggle_runs/04_compare/`
 - [ ] Add the two teammates as GitHub collaborators
 
 ## Decision log

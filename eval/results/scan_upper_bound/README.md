@@ -8,17 +8,21 @@ reported as "transparent" (not judged), and 83 are not observed (beams above the
 - Column 3 is 10.7 cm off along x. This is the as-built offset already seen during BIM alignment.
 - WT-1 proxies 11/12 (wall-mounted boards) are 11-12 cm off.
 
-Simulated progress (`progress_table.md`): 10 scenarios, each hiding 7 of the 22 eligible elements. Precision, recall and
-F1 are all 1.00, with 0 false "missing" in the finished room.
+Simulated progress (`progress_table.md`): 10 scenarios, each hiding 7 of the 22 eligible elements. Recall 1.00,
+precision 0.87, **F1 0.93**, with 0 false "missing" in the finished room. (Re-run 30 Nov with the clearance fix in
+`eval/progress_eval.py`: a hidden element's space is emptied within tau. The earlier F1 1.00 was optimistic; the
+remaining false positives are thin neighbours of hidden elements that lose their border strip.)
 
-Synthetic check (`../synthetic_scale_088/`): the scan was turned into a fake reconstruction with a 0.88 scale error.
+Synthetic check (`../synthetic_scale_088/compare.json`, `eval/run_compare.py`): the scan turned into a fake
+reconstruction with AMB3R's scale error (cloud 1.136x too small in the recon frame).
 
-| Registration used | Mean F1 | Elements wrongly flagged "missing" in the finished room |
-|---|---|---|
-| Best similarity fit (scale fixed) | 1.00 | 0 of 23 |
-| Best rigid fit (scale left wrong) | 0.46 | 11 of 23 |
+| Registration used | Mean F1 | False "missing" in the finished room | RTE |
+|---|---|---|---|
+| Best similarity fit (oracle sim3) | 0.93 | 0 of 23 | 0 |
+| **Improved (`improved/register_bim.py`)** | **0.89** | **0 of 23** | 4 mm, scale +0.2 % |
+| Best rigid fit (scale left wrong; upper bound for RAP) | 0.51 | 11 of 23 | 0 |
 
-So the scale error alone breaks the progress output, even with perfect geometry.
+So the scale error alone breaks the progress output, even with perfect geometry; the improved registration fixes it.
 
 Design fixes found while building this:
 1. Only solve the shift along directions the normals constrain (rcond 0.3). Before this fix, the floor got a 20 cm sideways shift.

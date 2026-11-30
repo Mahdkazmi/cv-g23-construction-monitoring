@@ -2,55 +2,55 @@
  {
   "case": 0,
   "true_scale": 0.8842,
-  "est_scale": 0.8867,
-  "RRE": 0.13,
-  "RTE": 0.015,
+  "est_scale": 0.887,
+  "RRE": 0.12,
+  "RTE": 0.031,
   "success": true,
-  "cam_rmse": 0.016
+  "cam_rmse": 0.032
  },
  {
   "case": 1,
   "true_scale": 0.3846,
-  "est_scale": 0.3857,
+  "est_scale": 0.386,
   "RRE": 0.15,
-  "RTE": 0.013,
+  "RTE": 0.039,
   "success": true,
-  "cam_rmse": 0.015
+  "cam_rmse": 0.039
  },
  {
   "case": 2,
   "true_scale": 1.25,
-  "est_scale": 1.2509,
-  "RRE": 0.06,
-  "RTE": 0.005,
+  "est_scale": 1.253,
+  "RRE": 0.38,
+  "RTE": 0.022,
   "success": true,
-  "cam_rmse": 0.005
+  "cam_rmse": 0.025
  },
  {
   "case": 3,
   "true_scale": 0.8842,
-  "est_scale": 0.8868,
-  "RRE": 0.17,
-  "RTE": 0.015,
+  "est_scale": 0.8864,
+  "RRE": 0.19,
+  "RTE": 0.009,
   "success": true,
-  "cam_rmse": 0.016
+  "cam_rmse": 0.011
  },
  {
   "case": 4,
   "true_scale": 0.3846,
-  "est_scale": 0.385,
-  "RRE": 90.27,
-  "RTE": 4.469,
+  "est_scale": 0.3853,
+  "RRE": 89.32,
+  "RTE": 4.459,
   "success": false,
-  "cam_rmse": 5.037
+  "cam_rmse": 5.019
  },
  {
   "case": 5,
   "true_scale": 1.25,
-  "est_scale": 1.2509,
-  "RRE": 0.04,
-  "RTE": 0.004,
+  "est_scale": 1.2516,
+  "RRE": 0.03,
+  "RTE": 0.008,
   "success": true,
-  "cam_rmse": 0.004
+  "cam_rmse": 0.009
  }
 ]
