@@ -1,0 +1,47 @@
+[
+ {
+  "case": 0,
+  "true_scale": 0.8842,
+  "est_scale": 0.8853,
+  "RRE": 0.09,
+  "RTE": 0.003,
+  "success": true,
+  "cam_rmse": 0.004
+ },
+ {
+  "case": 1,
+  "true_scale": 0.8842,
+  "est_scale": 0.8862,
+  "RRE": 0.17,
+  "RTE": 0.006,
+  "success": true,
+  "cam_rmse": 0.008
+ },
+ {
+  "case": 2,
+  "true_scale": 0.8842,
+  "est_scale": 0.8854,
+  "RRE": 0.1,
+  "RTE": 0.002,
+  "success": true,
+  "cam_rmse": 0.004
+ },
+ {
+  "case": 3,
+  "true_scale": 0.8842,
+  "est_scale": 0.8865,
+  "RRE": 0.13,
+  "RTE": 0.01,
+  "success": true,
+  "cam_rmse": 0.011
+ },
+ {
+  "case": 4,
+  "true_scale": 0.8842,
+  "est_scale": 0.8856,
+  "RRE": 0.12,
+  "RTE": 0.003,
+  "success": true,
+  "cam_rmse": 0.005
+ }
+]
