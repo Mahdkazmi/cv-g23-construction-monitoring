@@ -1,7 +1,7 @@
 # CLAUDE.md — CV Project, Group G-23 (Fall 2026)
 
 Project context for Claude. Update this file whenever a decision is made or a step is completed.
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 ## Working style
 - Guide one step at a time; wait for Mahd to finish before giving the next step.
@@ -199,8 +199,17 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   (GT cameras in BIM frame; RRE/RTE vs oracle rigid fit; success RRE<5°, RTE<0.5 m; cloud→BIM distances),
   `notebooks/03_rap_registration_std.ipynb` (baseline scale vs oracle GT scale, 3 seeds). Tested locally with a fake
   RAP: exact recovery; 0.88 scale → even oracle rigid only 7 % of points within 10 cm of the BIM (82 % with scale fixed).
-- [ ] Mahd: add `bim_points.npz` + `bim_visible_from_scanners.npy` to dataset `g23-views-std` (New Version), run
-  notebook 03, send the cell 6 table
+- [x] Element status + simulated progress (30 Nov): `baseline/element_status.py` (observability = ray casting from the
+  cameras incl. image bounds; per-element 3D shift by point-to-plane LS, rcond 0.3; coverage from the element's OWN
+  points; built/deviated/missing/uncertain; glass = "transparent", not judged), `configs/element_status.json`
+  (tau 10 cm, dev 5 cm, cov 0.2/0.5, min 200 visible samples), `eval/progress_eval.py` (10 scenarios × 30 % hidden, points
+  removed with the TRUE transform, classified in the ESTIMATED frame). `reg_eval.py` now also saves `T_oracle_rigid/
+  sim3.npy` + `gt_cameras_bim.npy`. Notebook 03 cell 7 runs progress eval for RAP / oracle rigid / oracle sim3.
+  **Laser-scan upper bound:** 23 judged elements, 20 built, 3 deviated (column 3: 10.7 cm, WT-1 boards 11-12 cm),
+  progress F1 1.00, 0 false missing. **Synthetic 0.88 scale:** oracle sim3 F1 1.00 vs oracle rigid F1 0.46 with 11/23
+  false "missing" → scale error alone breaks the output. Results in `eval/results/scan_upper_bound/`.
+- [ ] Mahd: add `bim_points.npz`, `bim_points.json` + `bim_visible_from_scanners.npy` to dataset `g23-views-std` (New
+  Version), run notebook 03, send the cell 6 and cell 7 tables
 - [ ] Add the two teammates as GitHub collaborators
 
 ## Decision log

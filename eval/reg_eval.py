@@ -117,6 +117,11 @@ def main():
         res["cloud_to_bim"][name] = cloud_to_bim(s * X @ R.T + t, trees, bbox, a.margin)
 
     json.dump(res, open(os.path.join(a.out, "reg_metrics.json"), "w"), indent=1)
+    # ground-truth transforms for later steps (element status / simulated progress)
+    for name, (s, R, t) in dict(T_oracle_rigid=(s_r, R_r, t_r), T_oracle_sim3=(s_s, R_s, t_s)).items():
+        M = np.eye(4); M[:3, :3] = s * R; M[:3, 3] = t
+        np.save(os.path.join(a.out, name + ".npy"), M)
+    np.save(os.path.join(a.out, "gt_cameras_bim.npy"), G)
     c = res["cameras"]
     print(f"RRE {rre:.2f} deg | RTE {rte:.3f} m | success {res['success']} | scale in T {s_e:.3f} "
           f"(oracle sim3 {s_s:.3f})")
