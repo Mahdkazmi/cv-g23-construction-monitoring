@@ -208,8 +208,13 @@ Patches to third-party code are kept in `third_party_patches/` and recorded in t
   **Laser-scan upper bound:** 23 judged elements, 20 built, 3 deviated (column 3: 10.7 cm, WT-1 boards 11-12 cm),
   progress F1 1.00, 0 false missing. **Synthetic 0.88 scale:** oracle sim3 F1 1.00 vs oracle rigid F1 0.46 with 11/23
   false "missing" → scale error alone breaks the output. Results in `eval/results/scan_upper_bound/`.
-- [ ] Mahd: add `bim_points.npz`, `bim_points.json` + `bim_visible_from_scanners.npy` to dataset `g23-views-std` (New
-  Version), run notebook 03, send the cell 6 and cell 7 tables
+- [x] Notebook 03 run (30 Nov). Results in `eval/results/03_rap_std/` (+ `FINDINGS.md`). **RAP fails: 0/6 runs**
+  (RRE 85-135°, RTE 3.4-7.0 m), and **also with the oracle scale** → not only a scale problem (noisy partial photo
+  cloud vs clean incomplete CAD of a near-symmetric room). Progress F1: RAP 0.45 (22/23 false missing), oracle rigid
+  0.53 (3/23), **oracle sim3 1.00 (0/23) = laser upper bound** → the AMB3R cloud is good enough; all loss is in
+  registration + scale. The improvement = robust scale-aware cloud→BIM registration.
+- [ ] Mahd: download `03_rap_std_results.zip`, `03_progress_results.zip` and `outputs/03_rap_std/amb3r/points.ply`
+  into `data/derived/kaggle_runs/03_rap_std/` (for local development of the improvement)
 - [ ] Add the two teammates as GitHub collaborators
 
 ## Decision log
