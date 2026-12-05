@@ -1,40 +1,14 @@
-# Data and large artifacts (never commit; see data/README.md)
-data/*
-!data/README.md
-*.zip
-*.ply
-*.pcd
-*.las
-*.laz
-*.e57
-*.ifc
-*.rvt
-*.pth
-*.pt
-*.ckpt
-*.safetensors
-outputs/
-results/
-# exception: small metric tables used in the report (json/csv/md only, no clouds)
-!eval/results/
-eval/results/**/*.npy
-eval/results/**/*.npz
-checkpoints/
-weights/
-
-# Course files
-*.pdf
-
-# Python
 __pycache__/
 *.pyc
-.venv/
-venv/
-.env
-.ipynb_checkpoints/
-
-# OS / editors
 .DS_Store
-Thumbs.db
-.vscode/
-.idea/
+demo_env/
+venv/
+# results, data and weights live on Drive / Kaggle, not in git
+G23_outputs/
+G23_weights/
+*.pt
+*.ckpt
+*.ply
+*.npz
+*.zip
+report/*.html
